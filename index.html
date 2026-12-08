@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificador de Libertad Financiera</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --avalanche: #059669;
+      --avalanche-bg: #ecfdf5;
+      --avalanche-border: #a7f3d0;
+      --snowball: #4f46e5;
+      --snowball-bg: #eef2ff;
+      --snowball-border: #c7d2fe;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-bg);
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 22px;
+      margin-bottom: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--snowball);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .extra-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .extra-box-info {
+      flex: 1 1 220px;
+    }
+
+    .extra-box-info strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+
+    .extra-box-info span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .extra-input-wrap {
+      position: relative;
+      width: 170px;
+    }
+
+    .extra-input-wrap span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .extra-input-wrap input {
+      padding-left: 26px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-avalanche {
+      background: var(--avalanche-bg);
+      color: var(--avalanche);
+      border: 1px solid var(--avalanche-border);
+    }
+
+    .badge-snowball {
+      background: var(--snowball-bg);
+      color: var(--snowball);
+      border: 1px solid var(--snowball-border);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .strategy-card {
+      border-radius: var(--radius);
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .strategy-card.avalanche {
+      border-top: 4px solid var(--avalanche);
+    }
+
+    .strategy-card.snowball {
+      border-top: 4px solid var(--snowball);
+    }
+
+    .strategy-card.baseline {
+      border-top: 4px solid #94a3b8;
+    }
+
+    .strategy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .strategy-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .strategy-header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .metric-main {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+
+    .metric-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .metric-rows {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .metric-row strong {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .savings-pill {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .avalanche .savings-pill {
+      background: var(--avalanche-bg);
+      color: var(--avalanche);
+    }
+
+    .snowball .savings-pill {
+      background: var(--snowball-bg);
+      color: var(--snowball);
+    }
+
+    .chart-section {
+      margin-bottom: 24px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+      min-width: 195px;
+    }
+
+    .alert {
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .order-list {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .order-list strong {
+      color: var(--text);
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Planificador de Libertad Financiera</h1>
+        <p>Compara las estrategias <strong>Bola de Nieve</strong> y <strong>Avalancha</strong> para eliminar tus deudas más rápido.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-secondary" id="loadSampleBtn">Cargar ejemplo</button>
+        <button type="button" class="btn-secondary" id="clearAllBtn">Limpiar todo</button>
+      </div>
+    </header>
+
+    <div id="warningBanner" class="alert"></div>
+
+    <div class="grid-top">
+      <!-- Formulario de nueva deuda -->
+      <section class="card">
+        <h2 class="card-title">Agregar nueva deuda</h2>
+        <p class="card-subtitle">Tus datos se guardan automáticamente en este navegador (localStorage).</p>
+
+        <form id="debtForm">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="debtName">Nombre de la deuda</label>
+              <input type="text" id="debtName" placeholder="Ej. Tarjeta Visa, Préstamo Auto..." required />
+            </div>
+
+            <div class="form-group">
+              <label for="debtBalance">Saldo total ($)</label>
+              <input type="number" id="debtBalance" min="1" step="0.01" placeholder="3500" required />
+            </div>
+
+            <div class="form-group">
+              <label for="debtApr">Tasa de interés anual (%)</label>
+              <input type="number" id="debtApr" min="0" max="200" step="0.01" placeholder="24.5" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="debtMin">Pago mensual mínimo ($)</label>
+              <input type="number" id="debtMin" min="1" step="0.01" placeholder="120" required />
+            </div>
+
+            <div class="form-group full">
+              <button type="submit" class="btn-primary" style="width: 100%; margin-top: 4px;">
+                + Agregar deuda al plan
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Lista de deudas + pago extra -->
+      <section class="card">
+        <div class="card-title">
+          <span>Tus deudas actuales</span>
+          <span id="totalDebtBadge" style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">Total: $0</span>
+        </div>
+        <p class="card-subtitle">Define cuánto dinero adicional puedes destinar cada mes además de los pagos mínimos.</p>
+
+        <div class="extra-box">
+          <div class="extra-box-info">
+            <strong>Monto extra mensual disponible</strong>
+            <span>Se aplica íntegramente a la deuda prioritaria cada mes.</span>
+          </div>
+          <div class="extra-input-wrap">
+            <span>$</span>
+            <input type="number" id="extraPayment" min="0" step="10" value="200" />
+          </div>
+        </div>
+
+        <div class="table-wrap" id="debtsTableContainer"></div>
+      </section>
+    </div>
+
+    <!-- Tarjetas comparativas -->
+    <section class="summary-grid" id="summaryCards"></section>
+
+    <!-- Gráfico Canvas -->
+    <section class="card chart-section">
+      <div class="chart-header">
+        <div>
+          <h2 class="card-title">Evolución del saldo total en el tiempo</h2>
+          <p class="card-subtitle" style="margin-bottom: 0;">Pasa el cursor o toca el gráfico para ver el detalle mes a mes.</p>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background: var(--avalanche);"></span> Avalancha (mayor interés)</div>
+          <div class="legend-item"><span class="dot" style="background: var(--snowball);"></span> Bola de Nieve (menor saldo)</div>
+          <div class="legend-item"><span class="dot" style="background: #94a3b8;"></span> Solo pagos mínimos</div>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="payoffChart"></canvas>
+        <div class="tooltip" id="chartTooltip"></div>
+      </div>
+    </section>
+
+    <!-- Tabla comparativa detallada -->
+    <section class="card">
+      <div class="controls-bar">
+        <div>
+          <h2 class="card-title">Tabla comparativa de amortización</h2>
+          <p class="card-subtitle" style="margin-bottom: 0;">Comparación directa entre Bola de Nieve y Avalancha.</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-secondary" id="toggleScheduleMode">Ver todos los meses</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="comparisonTableContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      DEBTS: 'flp_debts_v1',
+      EXTRA: 'flp_extra_v1'
+    };
+
+    const SAMPLE_DEBTS = [
+      { id: 'd1', name: 'Tarjeta Departamental', balance: 1200, apr: 29.9, minPayment: 45 },
+      { id: 'd2', name: 'Tarjeta Visa Oro', balance: 4800, apr: 24.5, minPayment: 145 },
+      { id: 'd3', name: 'Préstamo Personal', balance: 3200, apr: 14.0, minPayment: 110 },
+      { id: 'd4', name: 'Crédito Automotriz', balance: 9500, apr: 8.5, minPayment: 260 }
+    ];
+
+    let debts = [];
+    let extraPayment = 200;
+    let showAllMonths = false;
+    let lastSimulations = null;
+
+    const currencyFmt = new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    });
+
+    const currencyExactFmt = new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatMoney(val) {
+      return currencyFmt.format(Math.round(val));
+    }
+
+    function formatMonthDate(monthsFromNow) {
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + monthsFromNow);
+      const formatted = date.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+      return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+
+    function loadState() {
+      try {
+        const savedDebts = localStorage.getItem(STORAGE_KEYS.DEBTS);
+        const savedExtra = localStorage.getItem(STORAGE_KEYS.EXTRA);
+        if (savedDebts) {
+          debts = JSON.parse(savedDebts);
+        } else {
+          debts = [...SAMPLE_DEBTS];
+        }
+        if (savedExtra !== null) {
+          extraPayment = Math.max(0, parseFloat(savedExtra) || 0);
+        }
+      } catch (e) {
+        debts = [...SAMPLE_DEBTS];
+        extraPayment = 200;
+      }
+      document.getElementById('extraPayment').value = extraPayment;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify(debts));
+        localStorage.setItem(STORAGE_KEYS.EXTRA, String(extraPayment));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function simulatePayoff(inputDebts, extraMonthly, strategy) {
+      // strategy: 'snowball' | 'avalanche' | 'minimum'
+      const MAX_MONTHS = 600;
+      if (!inputDebts.length) {
+        return {
+          months: 0,
+          totalInterest: 0,
+          totalPaid: 0,
+          timeline: [{ month: 0, totalBalance: 0, cumulativeInterest: 0 }],
+          payoffOrder: [],
+          capped: false
+        };
+      }
+
+      const items = inputDebts.map(d => ({
+        id: d.id,
+        name: d.name,
+        balance: Number(d.balance),
+        apr: Number(d.apr),
+        minPayment: Number(d.minPayment),
+        paidOffMonth: null
+      }));
+
+      const initialTotal = items.reduce((acc, d) => acc + d.balance, 0);
+      const timeline = [{ month: 0, totalBalance: initialTotal, cumulativeInterest: 0 }];
+      const payoffOrder = [];
+
+      let month = 0;
+      let totalInterest = 0;
+      let totalPaid = 0;
+
+      while (month < MAX_MONTHS) {
+        const active = items.filter(d => d.balance > 0.005);
+        if (active.length === 0) break;
+
+        month++;
+
+        // 1. Interés mensual
+        for (const d of active) {
+          const monthlyInterest = d.balance * (d.apr / 100 / 12);
+          d.balance += monthlyInterest;
+          totalInterest += monthlyInterest;
+        }
+
+        // 2. Presupuesto disponible este mes
+        // En Bola de Nieve y Avalancha, cuando una deuda se liquida, su pago mínimo se suma al efecto bola de nieve.
+        const totalMinAllDebts = items.reduce((acc, d) => acc + d.minPayment, 0);
+        let availableBudget = strategy === 'minimum'
+          ? active.reduce((acc, d) => acc + d.minPayment, 0)
+          : totalMinAllDebts + extraMonthly;
+
+        // 3. Cubrir pagos mínimos de cada deuda activa primero
+        for (const d of active) {
+          const minDue = Math.min(d.balance, d.minPayment);
+          d.balance -= minDue;
+          availableBudget -= minDue;
+          totalPaid += minDue;
+          if (d.balance <= 0.005 && d.paidOffMonth === null) {
+            d.balance = 0;
+            d.paidOffMonth = month;
+            payoffOrder.push({ name: d.name, month });
+          }
+        }
+
+        // 4. Ordenar deudas restantes según estrategia y aplicar excedente
+        if (strategy !== 'minimum' && availableBudget > 0.005) {
+          const remaining = items.filter(d => d.balance > 0.005);
+          remaining.sort((a, b) => {
+            if (strategy === 'snowball') {
+              if (Math.abs(a.balance - b.balance) > 0.01) return a.balance - b.balance;
+              return b.apr - a.apr;
+            } else {
+              if (Math.abs(b.apr - a.apr) > 0.01) return b.apr - a.apr;
+              return a.balance - b.balance;
+            }
+          });
+
+          for (const d of remaining) {
+            if (availableBudget <= 0.005) break;
+            const extraApplied = Math.min(d.balance, availableBudget);
+            d.balance -= extraApplied;
+            availableBudget -= extraApplied;
+            totalPaid += extraApplied;
+            if (d.balance <= 0.005 && d.paidOffMonth === null) {
+              d.balance = 0;
+              d.paidOffMonth = month;
+              payoffOrder.push({ name: d.name, month });
+            }
+          }
+        }
+
+        const totalBalance = items.reduce((acc, d) => acc + d.balance, 0);
+        timeline.push({
+          month,
+          totalBalance: Math.max(0, totalBalance),
+          cumulativeInterest: totalInterest
+        });
+      }
+
+      return {
+        months: month,
+        totalInterest,
+        totalPaid,
+        timeline,
+        payoffOrder,
+        capped: month >= MAX_MONTHS
+      };
+    }
+
+    function renderDebtsTable() {
+      const container = document.getElementById('debtsTableContainer');
+      const totalDebt = debts.reduce((acc, d) => acc + Number(d.balance), 0);
+      const totalMin = debts.reduce((acc, d) => acc + Number(d.minPayment), 0);
+      document.getElementById('totalDebtBadge').textContent =
+        `Total: ${formatMoney(totalDebt)} · Mínimos: ${formatMoney(totalMin)}/mes`;
+
+      if (!debts.length) {
+        container.innerHTML = `<div class="empty-state">No tienes deudas registradas. Agrega una deuda a la izquierda o haz clic en <strong>"Cargar ejemplo"</strong>.</div>`;
+        return;
+      }
+
+      const rows = debts.map(d => `
+        <tr>
+          <td><strong>${escapeHtml(d.name)}</strong></td>
+          <td class="num">${formatMoney(d.balance)}</td>
+          <td class="num">${Number(d.apr).toFixed(1)}%</td>
+          <td class="num">${formatMoney(d.minPayment)}</td>
+          <td class="num">
+            <button type="button" class="btn-danger-ghost" onclick="deleteDebt('${d.id}')" title="Eliminar deuda">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Deuda</th>
+              <th class="num">Saldo</th>
+              <th class="num">Interés Anual</th>
+              <th class="num">Pago Mínimo</th>
+              <th class="num">Acción</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderSummaryCards(simAvalanche, simSnowball, simBaseline) {
+      const container = document.getElementById('summaryCards');
+      if (!debts.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const savedAvalanche = Math.max(0, simBaseline.totalInterest - simAvalanche.totalInterest);
+      const savedSnowball = Math.max(0, simBaseline.totalInterest - simSnowball.totalInterest);
+      const monthsSavedAvalanche = Math.max(0, simBaseline.months - simAvalanche.months);
+      const monthsSavedSnowball = Math.max(0, simBaseline.months - simSnowball.months);
+
+      const avalancheDiff = simSnowball.totalInterest - simAvalanche.totalInterest;
+
+      const formatOrder = (list) => {
+        if (!list.length) return '—';
+        return list.map((item, idx) => `${idx + 1}. ${escapeHtml(item.name)} (mes ${item.month})`).join(' → ');
+      };
+
+      container.innerHTML = `
+        <article class="strategy-card avalanche">
+          <div class="strategy-header">
+            <div>
+              <h3>Método Avalancha</h3>
+              <p>Mayor tasa de interés primero</p>
+            </div>
+            <span class="badge badge-avalanche">Máximo ahorro</span>
+          </div>
+          <div class="metric-main">${simAvalanche.months} meses</div>
+          <div class="metric-sub">Libre de deudas en <strong>${formatMonthDate(simAvalanche.months)}</strong> (${monthsSavedAvalanche} meses antes)</div>
+          <div class="metric-rows">
+            <div class="metric-row">
+              <span>Interés total a pagar</span>
+              <strong>${formatMoney(simAvalanche.totalInterest)}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Desembolso total</span>
+              <strong>${formatMoney(simAvalanche.totalPaid)}</strong>
+            </div>
+          </div>
+          <div class="savings-pill">
+            <span>Interés ahorrado vs mínimos</span>
+            <span>+${formatMoney(savedAvalanche)}</span>
+          </div>
+          <div class="order-list">
+            <strong>Orden de liquidación:</strong> ${formatOrder(simAvalanche.payoffOrder)}
+          </div>
+        </article>
+
+        <article class="strategy-card snowball">
+          <div class="strategy-header">
+            <div>
+              <h3>Método Bola de Nieve</h3>
+              <p>Menor saldo total primero</p>
+            </div>
+            <span class="badge badge-snowball">Victorias rápidas</span>
+          </div>
+          <div class="metric-main">${simSnowball.months} meses</div>
+          <div class="metric-sub">Libre de deudas en <strong>${formatMonthDate(simSnowball.months)}</strong> (${monthsSavedSnowball} meses antes)</div>
+          <div class="metric-rows">
+            <div class="metric-row">
+              <span>Interés total a pagar</span>
+              <strong>${formatMoney(simSnowball.totalInterest)}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Desembolso total</span>
+              <strong>${formatMoney(simSnowball.totalPaid)}</strong>
+            </div>
+          </div>
+          <div class="savings-pill">
+            <span>Interés ahorrado vs mínimos</span>
+            <span>+${formatMoney(savedSnowball)}</span>
+          </div>
+          <div class="order-list">
+            <strong>Orden de liquidación:</strong> ${formatOrder(simSnowball.payoffOrder)}
+          </div>
+        </article>
+
+        <article class="strategy-card baseline">
+          <div class="strategy-header">
+            <div>
+              <h3>Solo Pagos Mínimos</h3>
+              <p>Sin monto extra ni efecto bola de nieve</p>
+            </div>
+          </div>
+          <div class="metric-main">${simBaseline.capped ? '+50 años' : simBaseline.months + ' meses'}</div>
+          <div class="metric-sub">Fecha estimada: <strong>${simBaseline.capped ? 'Más de 600 meses' : formatMonthDate(simBaseline.months)}</strong></div>
+          <div class="metric-rows">
+            <div class="metric-row">
+              <span>Interés total a pagar</span>
+              <strong>${formatMoney(simBaseline.totalInterest)}</strong>
+            </div>
+            <div class="metric-row">
+              <span>Ventaja Avalancha vs Nieve</span>
+              <strong>${avalancheDiff >= 0 ? formatMoney(avalancheDiff) + ' menos interés' : 'Empate técnico'}</strong>
+            </div>
+          </div>
+          <div class="savings-pill" style="background: var(--surface-subtle); color: var(--text-muted);">
+            <span>Aporte extra aplicado</span>
+            <span>${formatMoney(extraPayment)}/mes</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderComparisonTable(simAvalanche, simSnowball) {
+      const container = document.getElementById('comparisonTableContainer');
+      const toggleBtn = document.getElementById('toggleScheduleMode');
+
+      if (!debts.length) {
+        container.innerHTML = `<div class="empty-state">Agrega al menos una deuda para generar la tabla de amortización comparativa.</div>`;
+        toggleBtn.style.display = 'none';
+        return;
+      }
+
+      toggleBtn.style.display = 'inline-flex';
+      toggleBtn.textContent = showAllMonths ? 'Mostrar resumen trimestral' : 'Ver todos los meses';
+
+      const maxLen = Math.max(simAvalanche.timeline.length, simSnowball.timeline.length);
+      const step = showAllMonths || maxLen <= 18 ? 1 : 3;
+
+      const rows = [];
+      for (let m = 0; m < maxLen; m++) {
+        const isLast = m === maxLen - 1;
+        if (m % step !== 0 && !isLast) continue;
+
+        const av = simAvalanche.timeline[m] || {
+          totalBalance: 0,
+          cumulativeInterest: simAvalanche.totalInterest
+        };
+        const sn = simSnowball.timeline[m] || {
+          totalBalance: 0,
+          cumulativeInterest: simSnowball.totalInterest
+        };
+
+        const interestDiff = sn.cumulativeInterest - av.cumulativeInterest;
+
+        rows.push(`
+          <tr>
+            <td><strong>Mes ${m}</strong></td>
+            <td>${formatMonthDate(m)}</td>
+            <td class="num" style="color: var(--avalanche); font-weight: 600;">${formatMoney(av.totalBalance)}</td>
+            <td class="num" style="color: var(--snowball); font-weight: 600;">${formatMoney(sn.totalBalance)}</td>
+            <td class="num">${formatMoney(av.cumulativeInterest)}</td>
+            <td class="num">${formatMoney(sn.cumulativeInterest)}</td>
+            <td class="num"><strong>${interestDiff >= 0 ? '+' + formatMoney(interestDiff) : formatMoney(interestDiff)}</strong></td>
+          </tr>
+        `);
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th>Fecha Est.</th>
+              <th class="num">Saldo Avalancha</th>
+              <th class="num">Saldo Bola de Nieve</th>
+              <th class="num">Interés Acum. Avalancha</th>
+              <th class="num">Interés Acum. Bola de Nieve</th>
+              <th class="num">Ahorro Avalancha</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function drawChart(simAvalanche, simSnowball, simBaseline, hoverMonth = null) {
+      const canvas = document.getElementById('payoffChart');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      if (!debts.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Agrega deudas para visualizar la gráfica de liquidación', width / 2, height / 2);
+        return;
+      }
+
+      const pad = { top: 20, right: 24, bottom: 38, left: 68 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      // Limitamos el eje X para que el comparativo sea claro incluso si mínimos tarda 30 años
+      const activeMaxMonths = Math.max(simAvalanche.months, simSnowball.months, 1);
+      const displayMonths = Math.min(
+        Math.max(activeMaxMonths + 2, Math.min(simBaseline.months, Math.round(activeMaxMonths * 1.45))),
+        simBaseline.timeline.length - 1
+      );
+
+      const maxBalance = Math.max(
+        simAvalanche.timeline[0]?.totalBalance || 0,
+        simSnowball.timeline[0]?.totalBalance || 0,
+        100
+      );
+
+      const xScale = (m) => pad.left + (m / Math.max(displayMonths, 1)) * plotW;
+      const yScale = (val) => pad.top + plotH - (val / maxBalance) * plotH;
+
+      // Líneas guía horizontales
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const ySteps = 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const val = (maxBalance / ySteps) * i;
+        const y = yScale(val);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(formatMoney(val), pad.left - 10, y);
+      }
+
+      // Eje X labels
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const xTicks = Math.min(6, displayMonths);
+      for (let i = 0; i <= xTicks; i++) {
+        const m = Math.round((displayMonths / Math.max(xTicks, 1)) * i);
+        const x = xScale(m);
+        ctx.fillText(`Mes ${m}`, x, pad.top + plotH + 10);
+      }
+
+      function plotSeries(timeline, color, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dashed ? 2 : 3;
+        if (dashed) ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        const limit = Math.min(displayMonths, timeline.length - 1);
+        for (let m = 0; m <= limit; m++) {
+          const x = xScale(m);
+          const y = yScale(timeline[m].totalBalance);
+          if (m === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plotSeries(simBaseline.timeline, '#94a3b8', true);
+      plotSeries(simSnowball.timeline, '#4f46e5', false);
+      plotSeries(simAvalanche.timeline, '#059669', false);
+
+      // Hover crosshair
+      if (hoverMonth !== null && hoverMonth >= 0 && hoverMonth <= displayMonths) {
+        const hx = xScale(hoverMonth);
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        const points = [
+          { timeline: simAvalanche.timeline, color: '#059669' },
+          { timeline: simSnowball.timeline, color: '#4f46e5' },
+          { timeline: simBaseline.timeline, color: '#94a3b8' }
+        ];
+
+        for (const p of points) {
+          const entry = p.timeline[Math.min(hoverMonth, p.timeline.length - 1)];
+          if (entry) {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(hx, yScale(entry.totalBalance), 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      canvas.dataset.displayMonths = displayMonths;
+      canvas.dataset.padLeft = pad.left;
+      canvas.dataset.plotW = plotW;
+    }
+
+    function setupChartInteraction() {
+      const canvas = document.getElementById('payoffChart');
+      const tooltip = document.getElementById('chartTooltip');
+
+      function handleMove(clientX, clientY) {
+        if (!lastSimulations || !debts.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const padLeft = parseFloat(canvas.dataset.padLeft || 68);
+        const plotW = parseFloat(canvas.dataset.plotW || (rect.width - 92));
+        const displayMonths = parseInt(canvas.dataset.displayMonths || 1, 10);
+
+        const ratio = Math.max(0, Math.min(1, (x - padLeft) / Math.max(plotW, 1)));
+        const month = Math.round(ratio * displayMonths);
+
+        const { simAvalanche, simSnowball, simBaseline } = lastSimulations;
+        drawChart(simAvalanche, simSnowball, simBaseline, month);
+
+        const avBal = simAvalanche.timeline[Math.min(month, simAvalanche.timeline.length - 1)]?.totalBalance ?? 0;
+        const snBal = simSnowball.timeline[Math.min(month, simSnowball.timeline.length - 1)]?.totalBalance ?? 0;
+        const baseBal = simBaseline.timeline[Math.min(month, simBaseline.timeline.length - 1)]?.totalBalance ?? 0;
+
+        tooltip.innerHTML = `
+          <div style="font-weight:700; margin-bottom:4px;">Mes ${month} (${formatMonthDate(month)})</div>
+          <div style="color:#6ee7b7;">● Avalancha: <strong>${formatMoney(avBal)}</strong></div>
+          <div style="color:#a5b4fc;">● Bola de Nieve: <strong>${formatMoney(snBal)}</strong></div>
+          <div style="color:#cbd5e1;">● Solo mínimos: <strong>${formatMoney(baseBal)}</strong></div>
+        `;
+        tooltip.style.opacity = '1';
+
+        const tipX = x + 16 + 205 > rect.width ? x - 210 : x + 16;
+        const tipY = Math.max(10, Math.min(rect.height - 105, clientY - rect.top - 40));
+        tooltip.style.left = `${tipX}px`;
+        tooltip.style.top = `${tipY}px`;
+      }
+
+      canvas.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length) {
+          handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('mouseleave', () => {
+        tooltip.style.opacity = '0';
+        if (lastSimulations) {
+          drawChart(lastSimulations.simAvalanche, lastSimulations.simSnowball, lastSimulations.simBaseline, null);
+        }
+      });
+    }
+
+    function checkWarnings() {
+      const banner = document.getElementById('warningBanner');
+      const underfunded = debts.filter(d => {
+        const monthlyInterest = (Number(d.balance) * (Number(d.apr) / 100)) / 12;
+        return Number(d.minPayment) <= monthlyInterest;
+      });
+
+      if (underfunded.length > 0) {
+        const names = underfunded.map(d => escapeHtml(d.name)).join(', ');
+        banner.style.display = 'block';
+        banner.innerHTML = `<strong>Atención:</strong> En <em>${names}</em>, el pago mínimo mensual no cubre los intereses generados cada mes. Aumenta el pago mínimo o el aporte extra para evitar que la deuda crezca.`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function recalculateAndRender() {
+      saveState();
+      checkWarnings();
+      renderDebtsTable();
+
+      const simAvalanche = simulatePayoff(debts, extraPayment, 'avalanche');
+      const simSnowball = simulatePayoff(debts, extraPayment, 'snowball');
+      const simBaseline = simulatePayoff(debts, 0, 'minimum');
+
+      lastSimulations = { simAvalanche, simSnowball, simBaseline };
+
+      renderSummaryCards(simAvalanche, simSnowball, simBaseline);
+      renderComparisonTable(simAvalanche, simSnowball);
+      drawChart(simAvalanche, simSnowball, simBaseline, null);
+    }
+
+    function deleteDebt(id) {
+      debts = debts.filter(d => d.id !== id);
+      recalculateAndRender();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('debtForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('debtName').value.trim();
+      const balance = parseFloat(document.getElementById('debtBalance').value);
+      const apr = parseFloat(document.getElementById('debtApr').value);
+      const minPayment = parseFloat(document.getElementById('debtMin').value);
+
+      if (!name || isNaN(balance) || balance <= 0 || isNaN(apr) || apr < 0 || isNaN(minPayment) || minPayment <= 0) {
+        return;
+      }
+
+      debts.push({
+        id: 'debt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        balance,
+        apr,
+        minPayment
+      });
+
+      e.target.reset();
+      recalculateAndRender();
+    });
+
+    document.getElementById('extraPayment').addEventListener('input', (e) => {
+      extraPayment = Math.max(0, parseFloat(e.target.value) || 0);
+      recalculateAndRender();
+    });
+
+    document.getElementById('loadSampleBtn').addEventListener('click', () => {
+      debts = SAMPLE_DEBTS.map(d => ({ ...d, id: d.id + '_' + Date.now() }));
+      extraPayment = 200;
+      document.getElementById('extraPayment').value = 200;
+      recalculateAndRender();
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      debts = [];
+      extraPayment = 0;
+      document.getElementById('extraPayment').value = 0;
+      recalculateAndRender();
+    });
+
+    document.getElementById('toggleScheduleMode').addEventListener('click', () => {
+      showAllMonths = !showAllMonths;
+      if (lastSimulations) {
+        renderComparisonTable(lastSimulations.simAvalanche, lastSimulations.simSnowball);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (lastSimulations) {
+        drawChart(lastSimulations.simAvalanche, lastSimulations.simSnowball, lastSimulations.simBaseline, null);
+      }
+    });
+
+    loadState();
+    setupChartInteraction();
+    recalculateAndRender();
+  </script>
+</body>
+</html>
